@@ -74,10 +74,10 @@ The arguments of section 4 are the only information the orchestrating conversati
    Workflow({ scriptPath: "$WORKFLOW", args: { scope, project, skill_dir, perspectives, protocol, verifiers, extensions, rebuttal_rounds, max_batches, parts, models } })
    ```
 
-   When the Workflow refuses `scriptPath` ("scriptPath must be a script path this tool returned, or a file you can already read"), as it has on Windows for a copy that exists in the scratchpad:
+   When the Workflow refuses `scriptPath` ("scriptPath must be a script path this tool returned, or a file you can already read"), as it has on Windows for the path of the copy in the scratchpad:
 
-   1. When `$WORKFLOW` contains a backslash, retry once with every backslash replaced by a forward slash (`C:\Users\...\scratchpad\scientific-review-panel.js` becomes `C:/Users/.../scratchpad/scientific-review-panel.js`), with the same arguments.
-   2. When that is also refused, or `$WORKFLOW` has no backslash, apply section 6. Make no other attempt: do not pass the script inline through the `script` input, even when the refusal suggests it (the script is about 165 KB, and retyping it would cost tens of thousands of output tokens and could alter it), and do not copy it into the project or another directory.
+   1. When `$WORKFLOW` is a Windows path (it starts with a drive letter), retry once with the other separator, with the same arguments: replace every backslash by a forward slash (`C:\Users\...\scratchpad\scientific-review-panel.js` becomes `C:/Users/.../scratchpad/scientific-review-panel.js`), or, when it has no backslash, every forward slash by a backslash.
+   2. When that is also refused, or `$WORKFLOW` is not a Windows path, apply section 6. Make no other attempt: do not pass the script inline through the `script` input, even when the refusal suggests it (the script is over 150 KB, and retyping it would cost tens of thousands of output tokens and could alter it), and do not copy it into the project or another directory.
 
    The independent round runs one agent per perspective and review part, in parallel. Each agent receives its part, may read any file of the project to follow a reference, and raises findings only on lines of its part; its message carries `part`, and in a review of several parts the script numbers its findings `<perspective>-<part>-<n>`. In debate round 0, a perspective receives its candidates of every part. A failed agent returns nothing and is listed in `dropped`; the Workflow writes no part status, and `panel.py report` derives each part's status from the ingested candidate files.
 

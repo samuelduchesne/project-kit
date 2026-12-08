@@ -164,6 +164,13 @@ class TestNames(unittest.TestCase):
         self.assertIn("When the copy is refused", runner)
         self.assertIn("Do not copy the script by another means", runner)
         self.assertIn("the copy of the script into the scratchpad is refused", runner)
+        # A refused script path (seen on Windows) gets one retry with the other separator, then the same fallback;
+        # the script is never passed inline.
+        self.assertIn("When the Workflow refuses `scriptPath`", runner)
+        self.assertIn("retry once with the other separator", runner)
+        self.assertIn("do not pass the script inline", runner)
+        self.assertIn("the Workflow refuses the script path", runner)
+        self.assertIn("check that the copy exists", runner)
 
 
 @unittest.skipIf(NODE is None, "node is not installed, so the Workflow parity test cannot run")

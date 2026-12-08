@@ -103,7 +103,7 @@ Select the first available runner, in this order (contracts/invocation.md sectio
 
 | Order | Runner | Condition | File |
 |-------|--------|-----------|------|
-| 1 | `claude-workflow` | The `Workflow` tool is available and the session has a scratchpad directory, into which the panel script is copied and launched; when the copy is refused, the runner falls back to the next available runner and records it (runner section 6) | [runners/claude-workflow.md](runners/claude-workflow.md) |
+| 1 | `claude-workflow` | The `Workflow` tool is available and the session has a scratchpad directory, into which the panel script is copied and launched; when the copy is refused or the Workflow refuses its path, the runner falls back to the next available runner and records it (runner section 6) | [runners/claude-workflow.md](runners/claude-workflow.md) |
 | 2 | `codex-subagents` | Running in Codex with multi-agent tools enabled | [runners/codex-subagents.md](runners/codex-subagents.md) |
 | 3 | `claude-agents` | The `Agent` tool is available with the `sci-review:scientific-auditor` agent | [runners/claude-agents.md](runners/claude-agents.md) |
 | 4 | `sequential` | Otherwise (claude.ai chat, Cowork, Codex with agents disabled) | [runners/sequential.md](runners/sequential.md) |
