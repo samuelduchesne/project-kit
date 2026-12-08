@@ -10,7 +10,7 @@ This runner performs the panel phases of `protocol.md` (independent round, merge
 | `$PANEL` | `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/panel.py"`, the plugin's `scripts/panel.py` (equivalently `python3 "$SKILL/../../scripts/panel.py"`). Write the command out in full, with the absolute path, in every shell command: never store it in a shell variable such as `PANEL=...`, because zsh does not split a variable into words, and the shell is not kept between commands. |
 | `$SOURCE` | Absolute path of the panel Workflow script in the plugin, `scripts/scientific-review-panel.js` (resolve `$SKILL/../../scripts/scientific-review-panel.js`). The script is not registered as a workflow, so that the plugin exposes a single command, `/sci-review:scientific-review`. |
 | `$SCRATCH` | The session's scratchpad directory, as the system prompt names it. |
-| `$WORKFLOW` | `$SCRATCH/scientific-review-panel.js`, the copy of `$SOURCE` that is launched. The Workflow tool accepts a script path only in the working directory, an added directory or the scratchpad, and an installed plugin is in none of them, so `$SOURCE` cannot be launched where it is. |
+| `$WORKFLOW` | `$SCRATCH/scientific-review-panel.js`, the copy of `$SOURCE` that is launched. The Workflow tool accepts a script path only in the working directory, an added directory or the scratchpad, and an installed plugin is in none of them, so `$SOURCE` cannot be launched where it is. Write `$SCRATCH` exactly as the system prompt names it, character for character: on Windows, keep its separators, drive-letter case and any short (`~1`) components, and join the file name with the separator the scratchpad path already uses. |
 | `$RUN` | The run directory printed by `panel.py init`. |
 | `$PROJECT` | The reviewed project, the `project` field of `$RUN/run.json`. |
 
@@ -66,11 +66,18 @@ The arguments of section 4 are the only information the orchestrating conversati
    Write both paths out in full. Never edit the copy.
 
    When the copy is refused (for example, a non-interactive session in `acceptEdits` mode reports the source as a sensitive file, because an installed plugin lies under the Claude configuration directory, `~/.claude/` unless `CLAUDE_CONFIG_DIR` names another), apply section 6. Do not copy the script by another means (reading it and writing it out, a shell redirection or another tool): the refusal is the host's decision, and section 6 is the only recovery.
+
+   Then check that the copy exists, with the Read tool on `$WORKFLOW` (`limit: 1`) or `test -f "$WORKFLOW"`. When it does not, apply section 6.
 4. **Launch** the Workflow:
 
    ```text
    Workflow({ scriptPath: "$WORKFLOW", args: { scope, project, skill_dir, perspectives, protocol, verifiers, extensions, rebuttal_rounds, max_batches, parts, models } })
    ```
+
+   When the Workflow refuses `scriptPath` ("scriptPath must be a script path this tool returned, or a file you can already read"), as it has on Windows for a copy that exists in the scratchpad:
+
+   1. When `$WORKFLOW` contains a backslash, retry once with every backslash replaced by a forward slash (`C:\Users\...\scratchpad\scientific-review-panel.js` becomes `C:/Users/.../scratchpad/scientific-review-panel.js`), with the same arguments.
+   2. When that is also refused, or `$WORKFLOW` has no backslash, apply section 6. Make no other attempt: do not pass the script inline through the `script` input, even when the refusal suggests it (the script is about 165 KB, and retyping it would cost tens of thousands of output tokens and could alter it), and do not copy it into the project or another directory.
 
    The independent round runs one agent per perspective and review part, in parallel. Each agent receives its part, may read any file of the project to follow a reference, and raises findings only on lines of its part; its message carries `part`, and in a review of several parts the script numbers its findings `<perspective>-<part>-<n>`. In debate round 0, a perspective receives its candidates of every part. A failed agent returns nothing and is listed in `dropped`; the Workflow writes no part status, and `panel.py report` derives each part's status from the ingested candidate files.
 
@@ -99,7 +106,7 @@ The arguments of section 4 are the only information the orchestrating conversati
 
 ## 6. Fallback
 
-When the Workflow is unavailable, the session has no scratchpad directory, the copy of the script into the scratchpad is refused, the Workflow is declined or fails, or returns a result that `ingest` rejects:
+When the Workflow is unavailable, the session has no scratchpad directory, the copy of the script into the scratchpad is refused or missing, the Workflow refuses the script path (section 4.4), the Workflow is declined or fails, or returns a result that `ingest` rejects:
 
 1. Select the next runner in the order of contracts/invocation.md section 3 that is available: `claude-agents` when the Agent tool lists `sci-review:scientific-auditor`, otherwise `sequential`.
 2. Record it, repeating the panel recorded in `$RUN/panel.json`:
