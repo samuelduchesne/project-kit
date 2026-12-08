@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `sci-review`: on Windows, the Workflow tool refused the panel script copied into the scratchpad ("scriptPath must be a script path this tool returned, or a file you can already read"). The `claude-workflow` runner now writes the scratchpad path exactly as the system prompt names it, checks that the copy exists, retries once with the other path separator, and then falls back to the `claude-agents` runner. It no longer leaves room to pass the script, over 150 KB, inline, as the refusal suggests.
+
 ## [0.6.0] - 2026-11-22
 
 ### Added
